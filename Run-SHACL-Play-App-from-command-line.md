@@ -1,0 +1,1 @@
+Run SHACL Play App from command line
