@@ -25,7 +25,11 @@ java -jar shacl-play-app-X.Y.Z-onejar.jar <command> --help
 A typical run to validate some input data against a SHACL file and generate both an HTML report and the raw RDF validation report is the following :
 
 ```
-java -jar shacl-play-app-X.Y.Z-onejar.jar validate --input <path/to/input.rdf> --shapes <path/to/shapes.ttl> --output validation-report.html --output validation-report.ttl
+java -jar shacl-play-app-X.Y.Z-onejar.jar validate \
+--input <path/to/input.rdf> \
+--shapes <path/to/shapes.ttl> \
+--output validation-report.html \
+--output validation-report.ttl
 ```
 
 ## The `validate` command
@@ -67,3 +71,18 @@ Usage: validate [options]
 ```
 
 ## The `owl2shacl` command
+
+Converts an OWL ontology into a SHACL file, in a specified 'conversion style'
+
+```
+Usage: owl2shacl [options]
+  Options:
+  * -i, --input
+      Path to a local RDF file
+  * -o, --output
+      Path to the output file
+    -s, --style
+      Style of conversion. Can be 'simple' or 'closed'. Defaults to 'simple'
+      Default: SIMPLE
+      Possible Values: [CLOSED, SIMPLE]
+```
