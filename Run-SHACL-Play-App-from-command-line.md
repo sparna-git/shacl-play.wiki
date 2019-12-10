@@ -20,7 +20,7 @@ To get help on a specific command, run
 java -jar shacl-play-app-X.Y.Z-onejar.jar <command> --help
 ```
 
-## Typical validation script
+## Typical validation script
 
 A typical run to validate some input data against a SHACL file and generate both an HTML report and the raw RDF validation report is the following :
 
