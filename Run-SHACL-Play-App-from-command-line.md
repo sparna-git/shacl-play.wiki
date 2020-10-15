@@ -78,11 +78,12 @@ Converts an OWL ontology into a SHACL file, in a specified 'conversion style'
 Usage: owl2shacl [options]
   Options:
   * -i, --input
-      Path to a local RDF file
+      Path to a local RDF file or directory. This can be repeated to read 
+      multiple input files.
   * -o, --output
       Path to the output file
     -s, --style
-      Style of conversion. Can be 'simple' or 'closed'. Defaults to 'simple'
+      Style of conversion. Defaults to 'SIMPLE'
       Default: SIMPLE
-      Possible Values: [CLOSED, SIMPLE]
+      Possible Values: [CLOSED_FLATTEN, CLOSED_IGNOREDPROPERTIES, SIMPLE]
 ```
