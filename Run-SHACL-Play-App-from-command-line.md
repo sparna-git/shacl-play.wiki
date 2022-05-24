@@ -104,20 +104,34 @@ Usage: owl2shacl [options]
             file will be replaced by the sh:target from this file.
 ```
 
+Example usage:
+
+```
+java -jar shacl-play-app-0.6-onejar.jar shacl2sparql --input myShacl.ttl --output sparqlQueries --targetOverride myShaclForTargetOverride
+```
+
+For an example of a "targets override" parameter, see https://github.com/sparna-git/shacl-play/blob/master/shacl-sparql-query-gen/target-override-example/eli-ep_parliamentary-questions_2019.ttl
+
 ## The `sparqlbatch` command
 
 ```
-    sparqlbatch      Executes SPARQL queries in batch and outputs single output file
+    sparqlbatch      Executes SPARQL queries in batch against a SPARQL endpoint and outputs single output file
       Usage: sparqlbatch [options]
         Options:
-        * -c, --conn
-            Server connection link
-        * -d, --dir
-            Path to the input directory containing SPARQL CONSTRUCT files
+        * -e, --endpoint
+            SPARQL endpoint URL to which the queries will be sent
         * -o, --output
             Path to the output directory where the result file will be written
-          -p, --prefix
-            Path to the input SHACL file to read prefixes from. If not 
+          -p, --prefixesFile
+            Path to the input RDF (SHACL) file to read prefixes from. If not 
             provided, no prefix declarations will be set in the output file
+        * -q, --queries
+            Path to the input directory containing SPARQL CONSTRUCT files
 
+```
+
+Example usage:
+
+```
+java -jar shacl-play-app-0.6-onejar.jar sparqlbatch --queries sparqlQueries --output path/to/outputFile.ttl --endpoint http://localhost:7200/repositories/myRepo --prefix myShacl.ttl
 ```
