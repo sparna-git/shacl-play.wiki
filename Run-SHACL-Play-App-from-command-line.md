@@ -87,3 +87,37 @@ Usage: owl2shacl [options]
       Default: SIMPLE
       Possible Values: [CLOSED_FLATTEN, CLOSED_IGNOREDPROPERTIES, SIMPLE]
 ```
+
+## The `shacl2sparql` command
+
+```
+    shacl2sparql      Generates SPARQL query for dataset generation based on a SHACL input file
+      Usage: shacl2sparql [options]
+        Options:
+        * -i, --input
+            Path to the input SHACL file
+        * -o, --output
+            Path to the output directory where SPARQL queries will be written
+          -to, --targetsOverride
+            Path to an optional SHACL file overriding the targets of the main 
+            SHACL file. If provided, the sh:target predicates of the input 
+            file will be replaced by the sh:target from this file.
+```
+
+## The `sparqlbatch` command
+
+```
+    sparqlbatch      Executes SPARQL queries in batch and outputs single output file
+      Usage: sparqlbatch [options]
+        Options:
+        * -c, --conn
+            Server connection link
+        * -d, --dir
+            Path to the input directory containing SPARQL CONSTRUCT files
+        * -o, --output
+            Path to the output directory where the result file will be written
+          -p, --prefix
+            Path to the input SHACL file to read prefixes from. If not 
+            provided, no prefix declarations will be set in the output file
+
+```
