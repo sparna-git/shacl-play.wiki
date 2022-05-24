@@ -90,8 +90,9 @@ Usage: owl2shacl [options]
 
 ## The `shacl2sparql` command
 
-```
-    shacl2sparql      Generates SPARQL query for dataset generation based on a SHACL input file
+Generates SPARQL queries for dataset generation based on a SHACL input file
+
+```    
       Usage: shacl2sparql [options]
         Options:
         * -i, --input
@@ -114,8 +115,9 @@ For an example of a "targets override" parameter, see https://github.com/sparna-
 
 ## The `sparqlbatch` command
 
-```
-    sparqlbatch      Executes SPARQL queries in batch against a SPARQL endpoint and outputs single output file
+Executes a set of SPARQL CONSTRUCT queries in batch against a SPARQL endpoint and outputs output in a single file
+
+```  
       Usage: sparqlbatch [options]
         Options:
         * -e, --endpoint
