@@ -108,7 +108,7 @@ Generates SPARQL queries for dataset generation based on a SHACL input file
 Example usage:
 
 ```
-java -jar shacl-play-app-0.6-onejar.jar shacl2sparql --input myShacl.ttl --output sparqlQueries --targetOverride myShaclForTargetOverride
+java -jar shacl-play-app-0.7.0-onejar.jar shacl2sparql --input myShacl.ttl --output sparqlQueries --targetOverride myShaclForTargetOverride
 ```
 
 For an example of a "targets override" parameter, see https://github.com/sparna-git/shacl-play/blob/master/shacl-sparql-query-gen/target-override-example/eli-ep_parliamentary-questions_2019.ttl
@@ -135,5 +135,46 @@ Executes a set of SPARQL CONSTRUCT queries in batch against a SPARQL endpoint an
 Example usage:
 
 ```
-java -jar shacl-play-app-0.6-onejar.jar sparqlbatch --queries sparqlQueries --output path/to/outputFile.ttl --endpoint http://localhost:7200/repositories/myRepo --prefix myShacl.ttl
+java -jar shacl-play-app-0.7.0-onejar.jar sparqlbatch --queries sparqlQueries --output path/to/outputFile.ttl --endpoint http://localhost:7200/repositories/myRepo --prefix myShacl.ttl
+```
+
+## The `generate` command
+
+Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
+
+```
+    generate     
+      Usage: generate [options]
+        Options:
+          -e, --endpoint
+            URL of SPARQL endpoint to analyze (e.g. 
+            https://dbpedia.org/sparql). Either endpoint or input needs to be 
+            specified. 
+          -f, --filter
+            Filter the generated shapes to remove the least used property 
+            shapes, based on their usage statistic. Defaults to false
+            Default: false
+          -i, --input
+            Input data file to analyse. This can be repeated for multiple 
+            input files, and can point to a directory. Either endpoint or 
+            input needs to be specified.
+        * -o, --output
+            Path where the SHACL file will be written. The format of the file 
+            is determined based on the file extension : '*.ttl, *.rdf, *.n3, 
+            *.nq, *.nt, *.trig, *.jsonld'
+          -s, --statistics
+            Indicates if/how statistics should be collected on the dataset in 
+            addition to SHACL generation. Possible values are NONE (no 
+            statistics gathered), COUNT (occurrences of classes and properties 
+            are counted, with number of distinct values of properties), and 
+            COUNT_AND_DESCRIPTION, where statistics are also appended to the 
+            rdfs:comment of node shapes and sh:description of property shapes
+            Default: NONE
+            Possible Values: [NONE, COUNT, COUNT_AND_DESCRIPTION]
+```
+
+Example usage:
+
+```
+java -jar shacl-play-app-0.7.0-onejar.jar generate --endpoint https://www.nakala.fr/sparql --output nakala-shapes.ttl --statistics COUNT --filter
 ```
