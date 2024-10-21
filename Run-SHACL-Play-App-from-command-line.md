@@ -32,8 +32,11 @@ java -jar shacl-play-app-X.Y.Z-onejar.jar validate \
 --output validation-report.ttl
 ```
 
+## Commands reference
 
-## `analyze`
+
+
+### `analyze`
 
 Analyses the content of an input SPARQL endpoint or RDF file to compute statistics based on an input SHACL file. The statistics computed and the number of instances of each class, the number of occurrences of each property shapes, and the number of distinct values for each property shapes.
 The input SHACL file can be the one obtained from the `generate` command.
@@ -79,7 +82,7 @@ java -jar shacl-play-app-0.8.0-onejar.jar analyze \
 --output nakala-statistics.ttl
 ```
 
-## `generate`
+### `generate`
 
 Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
 
@@ -134,7 +137,7 @@ java -jar shacl-play-app-0.8.0-onejar.jar generate \
 --prefix wgs84:http://www.w3.org/2003/01/geo/wgs84_pos#
 ```
 
-## `filter`
+### `filter`
 
 Removes property shapes from an input SHACL file, based on the usage statistics of the property. Properties used on less than 0.1% of the instance of the class are removed from the input SHACL file. This is useful to remove rarely used properties from the SHACL file.
 The input SHACL file and the input statistics file can be the ones obtained from the `generate` and `statistics` commands.
@@ -170,7 +173,7 @@ java -jar shacl-play-app-0.8.0-onejar.jar filter \
 --description
 ```
 
-## `owl2shacl`
+### `owl2shacl`
 
 Converts an OWL ontology into a SHACL file, in a specified 'conversion style'
 
@@ -188,7 +191,7 @@ Usage: owl2shacl [options]
       Possible Values: [CLOSED_FLATTEN, CLOSED_IGNOREDPROPERTIES, SIMPLE]
 ```
 
-## `shacl2sparql`
+### `shacl2sparql`
 
 Generates SPARQL queries for dataset generation based on a SHACL input file
 
@@ -213,7 +216,7 @@ java -jar shacl-play-app-0.7.0-onejar.jar shacl2sparql --input myShacl.ttl --out
 
 For an example of a "targets override" parameter, see https://github.com/sparna-git/shacl-play/blob/master/shacl-sparql-query-gen/target-override-example/eli-ep_parliamentary-questions_2019.ttl
 
-## `sparqlbatch`
+### `sparqlbatch`
 
 Executes a set of SPARQL CONSTRUCT queries in batch against a SPARQL endpoint and outputs output in a single file
 
@@ -239,7 +242,7 @@ java -jar shacl-play-app-0.7.0-onejar.jar sparqlbatch --queries sparqlQueries --
 ```
 
 
-## `validate`
+### `validate`
 
 Validates some input RDF data against the provided SHACL file, and writes the output in one or more output file. The format of the output file(s) is determined based on its file extension.
 
