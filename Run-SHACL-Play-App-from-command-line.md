@@ -32,42 +32,142 @@ java -jar shacl-play-app-X.Y.Z-onejar.jar validate \
 --output validation-report.ttl
 ```
 
-## `validate`
 
-Validates some input RDF data against the provided SHACL file, and writes the output in one or more output file. The format of the output file(s) is determined based on its file extension.
+## `analyze`
 
-Synopsys :
+Analyses the content of an input SPARQL endpoint or RDF file to compute statistics based on an input SHACL file. The statistics computed and the number of instances of each class, the number of occurrences of each property shapes, and the number of distinct values for each property shapes.
+The input SHACL file can be the one obtained from the `generate` command.
 
 ```
-Usage: validate [options]
-  Options:
-    -c, --copyInput
-      Path to the file where the input should be copied to be examined
-    -cd, --createDetails
-      Asks the SHACL validator to create details for OrComponent and 
-      AndComponents. Defaults to false.
-      Default: false
-    -x, --extra
-      Extra data to use for validation - but not part of validated data 
-      itself. Typically ontology file with subClassOf predicates
-  * -i, --input
-      Path to a local RDF file. This can be repeated to read multiple input 
-      files (e.g. data files + ontology file + vocabulary file)
-  * -o, --output
-      Path to an output file. This can be repeated to serialize the report in 
-      multiple output files. The format of the file is determined based on the 
-      file extension : '*.html' for the HTML report, '*-raw.html' for a raw 
-      listing of validation results, '*-summary.html'  for a raw rendering of 
-      a summary of validation results, '*.ttl' or '*.rdf' for an RDF 
-      serialisation of the report, in Turtle or RDF/XML, '*.csv' for a CSV 
-      serilisation of the validation results 
+    analyze      Analyzes an input dataset against a provided SHACL file, and 
+            counts the number of instances/occurrences of each NodeShapes / 
+            PropertyShapes in the dataset. Outputs a void:Dataset entity with 
+            partitions holding the count.
+      Usage: analyze [options]
+        Options:
+          -e, --endpoint
+            URL of SPARQL endpoint to analyze (e.g. 
+            https://dbpedia.org/sparql). Either endpoint or input needs to be 
+            specified. 
+          -i, --input
+            Input data file to analyse. This can be repeated for multiple 
+            input files, and can point to a directory. Either endpoint or 
+            input needs to be specified.
+        * -o, --output
+            Path where the statistics model will be written. The format of the 
+            file is determined based on the file extension : '*.ttl, *.rdf, 
+            *.n3, *.nq, *.nt, *.trig, *.jsonld'
+          -os, --outputShapes
+            Path where the shapes graph will be written. The shapes graph will 
+            be enhanced by the statistical analysis process, with sh:in 
+            constraints when a few values have been found i nthe statistics. 
+            This is optional: if not provided, shapes will not be written 
+            back. The format of the file is determined based on the file 
+            extension : '*.ttl, *.rdf, *.n3, *.nq, *.nt, *.trig, *.jsonld'
+        * -s, --shapes
+            Path to the shapes file against which the input data should be 
+            analyzed 
 
-  * -s, --shapes
-      Path to an RDF file containing the shapes definitions to use
-    -ns
-      Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
-      skos,http://www.w3.org/2004/02/skos/core# dct,http://purl.org/dc/terms/
+```
 
+Example usage:
+
+```
+java -jar shacl-play-app-0.8.0-onejar.jar analyze \
+--shapes nakala-shacl-raw.ttl \
+--endpoint https://www.nakala.fr/sparql \
+--output nakala-statistics.ttl
+```
+
+## `generate`
+
+Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
+
+```
+    generate      Generates the SHACL profile of an input knowledge graph
+      Usage: generate [options]
+        Options:
+          -e, --endpoint
+            URL of SPARQL endpoint to analyze (e.g. 
+            https://dbpedia.org/sparql). Either endpoint or input needs to be 
+            specified. 
+          -exc, --exclude
+            List of classes URI to be excluded from the analysis. If a class 
+            is in this list, it will not be analyzed
+          -inc, --include
+            List of classes URI to be included in the analysis. Classes not in 
+            the list will not be analyzed.
+          -i, --input
+            Input data file to analyse. This can be repeated for multiple 
+            input files, and can point to a directory. Either endpoint or 
+            input needs to be specified.
+          -nl, --no-labels
+            Set this option to avoid generating sh:name and rdfs:label on the 
+            shapes. Defaults to false
+            Default: false
+        * -o, --output
+            Path where the SHACL file will be written. The format of the file 
+            is determined based on the file extension : '*.ttl, *.rdf, *.n3, 
+            *.nq, *.nt, *.trig, *.jsonld'
+          -p, --prefix
+            Namespace prefixes to be added to the output shapes, in the form 
+            <key1>:<ns1> <key2>:<ns2> e.g. 
+            skos:http://www.w3.org/2004/02/skos/core# 
+            dct:http://purl.org/dc/terms/ 
+```
+
+Example usage:
+
+```
+java -jar shacl-play-app-0.8.0-onejar.jar generate \
+--endpoint https://www.nakala.fr/sparql \
+--output nakala-shacl-raw.ttl \
+--prefix edm:http://www.europeana.eu/schemas/edm/ \
+--prefix schema:http://schema.org/ \
+--prefix owl:http://www.w3.org/2002/07/owl# \
+--prefix skos:http://www.w3.org/2004/02/skos/core# \
+--prefix dct:http://purl.org/dc/terms/ \
+--prefix xsd:http://www.w3.org/2001/XMLSchema# \
+--prefix foaf:http://xmlns.com/foaf/0.1/ \
+--prefix ore:http://www.openarchives.org/ore/terms/ \
+--prefix geo:http://www.opengis.net/ont/geosparql# \
+--prefix wgs84:http://www.w3.org/2003/01/geo/wgs84_pos#
+```
+
+## `filter`
+
+Removes property shapes from an input SHACL file, based on the usage statistics of the property. Properties used on less than 0.1% of the instance of the class are removed from the input SHACL file. This is useful to remove rarely used properties from the SHACL file.
+The input SHACL file and the input statistics file can be the ones obtained from the `generate` and `statistics` commands.
+
+```
+    filter      Filters a shape model against a statistics file. Properties 
+            used less than 0.1% of the time will be removed from the SHACL 
+            file. 
+      Usage: filter [options]
+        Options:
+          -d, --description
+            Copies statistics on the description of shapes. Defaults to false
+            Default: false
+        * -o, --output
+            Path where the statistics file will be written. The format of the 
+            file is determined based on the file extension : '*.ttl, *.rdf, 
+            *.n3, *.nq, *.nt, *.trig, *.jsonld'
+        * -s, --shapes
+            Path to the shapes file against which the input data should be 
+            analyzed 
+        * -st, --statistics
+            Path to the statistics file containing the void:triples count and 
+            void:distinctObject count for each shapes
+```
+
+Example usage:
+
+```
+java -jar shacl-play-app-0.8.0-onejar.jar filter \
+--shapes nakala-shacl-raw.ttl \
+--statistics nakala-statistics.ttl \
+--output nakala-shacl-filtered.ttl \
+--description
 ```
 
 ## `owl2shacl`
@@ -138,139 +238,42 @@ Example usage:
 java -jar shacl-play-app-0.7.0-onejar.jar sparqlbatch --queries sparqlQueries --output path/to/outputFile.ttl --endpoint http://localhost:7200/repositories/myRepo --prefix myShacl.ttl
 ```
 
-## `generate`
 
-Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
+## `validate`
 
-```
-    generate      Generates the SHACL profile of an input knowledge graph
-      Usage: generate [options]
-        Options:
-          -e, --endpoint
-            URL of SPARQL endpoint to analyze (e.g. 
-            https://dbpedia.org/sparql). Either endpoint or input needs to be 
-            specified. 
-          -exc, --exclude
-            List of classes URI to be excluded from the analysis. If a class 
-            is in this list, it will not be analyzed
-          -inc, --include
-            List of classes URI to be included in the analysis. Classes not in 
-            the list will not be analyzed.
-          -i, --input
-            Input data file to analyse. This can be repeated for multiple 
-            input files, and can point to a directory. Either endpoint or 
-            input needs to be specified.
-          -nl, --no-labels
-            Set this option to avoid generating sh:name and rdfs:label on the 
-            shapes. Defaults to false
-            Default: false
-        * -o, --output
-            Path where the SHACL file will be written. The format of the file 
-            is determined based on the file extension : '*.ttl, *.rdf, *.n3, 
-            *.nq, *.nt, *.trig, *.jsonld'
-          -p, --prefix
-            Namespace prefixes to be added to the output shapes, in the form 
-            <key1>:<ns1> <key2>:<ns2> e.g. 
-            skos:http://www.w3.org/2004/02/skos/core# 
-            dct:http://purl.org/dc/terms/ 
-```
+Validates some input RDF data against the provided SHACL file, and writes the output in one or more output file. The format of the output file(s) is determined based on its file extension.
 
-Example usage:
+Synopsys :
 
 ```
-java -jar shacl-play-app-0.8.0-onejar.jar generate \
---endpoint https://www.nakala.fr/sparql \
---output nakala-shacl-raw.ttl \
---prefix edm:http://www.europeana.eu/schemas/edm/ \
---prefix schema:http://schema.org/ \
---prefix owl:http://www.w3.org/2002/07/owl# \
---prefix skos:http://www.w3.org/2004/02/skos/core# \
---prefix dct:http://purl.org/dc/terms/ \
---prefix xsd:http://www.w3.org/2001/XMLSchema# \
---prefix foaf:http://xmlns.com/foaf/0.1/ \
---prefix ore:http://www.openarchives.org/ore/terms/ \
---prefix geo:http://www.opengis.net/ont/geosparql# \
---prefix wgs84:http://www.w3.org/2003/01/geo/wgs84_pos#
-```
+Usage: validate [options]
+  Options:
+    -c, --copyInput
+      Path to the file where the input should be copied to be examined
+    -cd, --createDetails
+      Asks the SHACL validator to create details for OrComponent and 
+      AndComponents. Defaults to false.
+      Default: false
+    -x, --extra
+      Extra data to use for validation - but not part of validated data 
+      itself. Typically ontology file with subClassOf predicates
+  * -i, --input
+      Path to a local RDF file. This can be repeated to read multiple input 
+      files (e.g. data files + ontology file + vocabulary file)
+  * -o, --output
+      Path to an output file. This can be repeated to serialize the report in 
+      multiple output files. The format of the file is determined based on the 
+      file extension : '*.html' for the HTML report, '*-raw.html' for a raw 
+      listing of validation results, '*-summary.html'  for a raw rendering of 
+      a summary of validation results, '*.ttl' or '*.rdf' for an RDF 
+      serialisation of the report, in Turtle or RDF/XML, '*.csv' for a CSV 
+      serilisation of the validation results 
 
-## `analyze`
-
-Analyses the content of an input SPARQL endpoint or RDF file to compute statistics based on an input SHACL file. The statistics computed and the number of instances of each class, the number of occurrences of each property shapes, and the number of distinct values for each property shapes.
-The input SHACL file can be the one obtained from the `generate` command.
-
-```
-    analyze      Analyzes an input dataset against a provided SHACL file, and 
-            counts the number of instances/occurrences of each NodeShapes / 
-            PropertyShapes in the dataset. Outputs a void:Dataset entity with 
-            partitions holding the count.
-      Usage: analyze [options]
-        Options:
-          -e, --endpoint
-            URL of SPARQL endpoint to analyze (e.g. 
-            https://dbpedia.org/sparql). Either endpoint or input needs to be 
-            specified. 
-          -i, --input
-            Input data file to analyse. This can be repeated for multiple 
-            input files, and can point to a directory. Either endpoint or 
-            input needs to be specified.
-        * -o, --output
-            Path where the statistics model will be written. The format of the 
-            file is determined based on the file extension : '*.ttl, *.rdf, 
-            *.n3, *.nq, *.nt, *.trig, *.jsonld'
-          -os, --outputShapes
-            Path where the shapes graph will be written. The shapes graph will 
-            be enhanced by the statistical analysis process, with sh:in 
-            constraints when a few values have been found i nthe statistics. 
-            This is optional: if not provided, shapes will not be written 
-            back. The format of the file is determined based on the file 
-            extension : '*.ttl, *.rdf, *.n3, *.nq, *.nt, *.trig, *.jsonld'
-        * -s, --shapes
-            Path to the shapes file against which the input data should be 
-            analyzed 
+  * -s, --shapes
+      Path to an RDF file containing the shapes definitions to use
+    -ns
+      Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
+      skos,http://www.w3.org/2004/02/skos/core# dct,http://purl.org/dc/terms/
 
 ```
 
-Example usage:
-
-```
-java -jar shacl-play-app-0.8.0-onejar.jar analyze \
---shapes nakala-shacl-raw.ttl \
---endpoint https://www.nakala.fr/sparql \
---output nakala-statistics.ttl
-```
-
-## `filter`
-
-Removes property shapes from an input SHACL file, based on the usage statistics of the property. Properties used on less than 0.1% of the instance of the class are removed from the input SHACL file. This is useful to remove rarely used properties from the SHACL file.
-The input SHACL file and the input statistics file can be the ones obtained from the `generate` and `statistics` commands.
-
-```
-    filter      Filters a shape model against a statistics file. Properties 
-            used less than 0.1% of the time will be removed from the SHACL 
-            file. 
-      Usage: filter [options]
-        Options:
-          -d, --description
-            Copies statistics on the description of shapes. Defaults to false
-            Default: false
-        * -o, --output
-            Path where the statistics file will be written. The format of the 
-            file is determined based on the file extension : '*.ttl, *.rdf, 
-            *.n3, *.nq, *.nt, *.trig, *.jsonld'
-        * -s, --shapes
-            Path to the shapes file against which the input data should be 
-            analyzed 
-        * -st, --statistics
-            Path to the statistics file containing the void:triples count and 
-            void:distinctObject count for each shapes
-```
-
-Example usage:
-
-```
-java -jar shacl-play-app-0.8.0-onejar.jar filter \
---shapes nakala-shacl-raw.ttl \
---statistics nakala-statistics.ttl \
---output nakala-shacl-filtered.ttl \
---description
-```
