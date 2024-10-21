@@ -134,6 +134,59 @@ Draw a UML diagram from a SHACL file. Same as https://shacl-play.sparna.fr/play/
             Default: false
 ```
 
+
+
+### `filter`
+
+Removes property shapes from an input SHACL file, based on the usage statistics of the property. Properties used on less than 0.1% of the instance of the class are removed from the input SHACL file. This is useful to remove rarely used properties from the SHACL file.
+The input SHACL file and the input statistics file can be the ones obtained from the `generate` and `statistics` commands.
+
+```
+    filter      Filters a shape model against a statistics file. Properties 
+            used less than 0.1% of the time will be removed from the SHACL 
+            file. 
+      Usage: filter [options]
+        Options:
+          -d, --description
+            Copies statistics on the description of shapes. Defaults to false
+            Default: false
+        * -o, --output
+            Path where the statistics file will be written. The format of the 
+            file is determined based on the file extension : '*.ttl, *.rdf, 
+            *.n3, *.nq, *.nt, *.trig, *.jsonld'
+        * -s, --shapes
+            Path to the shapes file against which the input data should be 
+            analyzed 
+        * -st, --statistics
+            Path to the statistics file containing the void:triples count and 
+            void:distinctObject count for each shapes
+```
+
+Example usage:
+
+```
+java -jar shacl-play-app-0.8.0-onejar.jar filter \
+--shapes nakala-shacl-raw.ttl \
+--statistics nakala-statistics.ttl \
+--output nakala-shacl-filtered.ttl \
+--description
+```
+
+### `generatecontext`
+
+Generates a JSON-LD context file from a SHACL specification.
+
+```
+    generatecontext      Generates a JSON-LD context from a SHACL file.
+      Usage: generatecontext [options]
+        Options:
+        * -i, --input
+            Path to a input Shapes file, or directory containing multiple 
+            files. 
+        * -o, --output
+            Path to an output file, with extension *.json
+```
+
 ### `generate`
 
 Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
@@ -189,41 +242,24 @@ java -jar shacl-play-app-0.8.0-onejar.jar generate \
 --prefix wgs84:http://www.w3.org/2003/01/geo/wgs84_pos#
 ```
 
-### `filter`
+### `infer`
 
-Removes property shapes from an input SHACL file, based on the usage statistics of the property. Properties used on less than 0.1% of the instance of the class are removed from the input SHACL file. This is useful to remove rarely used properties from the SHACL file.
-The input SHACL file and the input statistics file can be the ones obtained from the `generate` and `statistics` commands.
+Infer data based on the provided SHACL file containing rules, and writes the output in the given output file
 
 ```
-    filter      Filters a shape model against a statistics file. Properties 
-            used less than 0.1% of the time will be removed from the SHACL 
-            file. 
-      Usage: filter [options]
+   infer      Infer data based on the provided SHACL file containing rules, 
+            and writes the output in the given output file
+      Usage: infer [options]
         Options:
-          -d, --description
-            Copies statistics on the description of shapes. Defaults to false
-            Default: false
+        * -i, --input
+            Path to a local RDF file
         * -o, --output
-            Path where the statistics file will be written. The format of the 
-            file is determined based on the file extension : '*.ttl, *.rdf, 
-            *.n3, *.nq, *.nt, *.trig, *.jsonld'
+            Path to the output file
         * -s, --shapes
-            Path to the shapes file against which the input data should be 
-            analyzed 
-        * -st, --statistics
-            Path to the statistics file containing the void:triples count and 
-            void:distinctObject count for each shapes
+            Path to an RDF file or directory containing the shapes definitions 
+            to use, this can be repeated to merge multiple SHACL files.
 ```
 
-Example usage:
-
-```
-java -jar shacl-play-app-0.8.0-onejar.jar filter \
---shapes nakala-shacl-raw.ttl \
---statistics nakala-statistics.ttl \
---output nakala-shacl-filtered.ttl \
---description
-```
 
 ### `owl2shacl`
 
