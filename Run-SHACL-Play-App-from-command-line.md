@@ -82,6 +82,58 @@ java -jar shacl-play-app-0.8.0-onejar.jar analyze \
 --output nakala-statistics.ttl
 ```
 
+### `doc`
+
+Generates a documentation page from a SHACL input file, in HTML or PDF, in a given language. Same as https://shacl-play.sparna.fr/play/doc.
+
+```
+    doc      Generates a documentation page from a SHACL input file, in HTML 
+            or PDF, in a given language.
+      Usage: doc [options]
+        Options:
+          -d, --diagram
+            Include diagram in the generated documentation.
+            Default: false
+          -h, --hide
+            hide datatype properties.
+            Default: false
+          -m, --img
+            Upload your logo on the document, local or through a link.
+        * -i, --input
+            Path to a input Shapes file, or directory containing multiple 
+            files. 
+        * -l, --language
+            Language code to generate documentation in, e.g. 'en', 'fr', etc.
+        * -o, --output
+            Path to an output file, with extension *.html or *.pdf
+          -w, --owl
+            Path to a input OWL ontology file, or directory containing 
+            multiple files.
+          -p, --pdf
+            print a pdf file.
+            Default: false
+```
+
+### `draw`
+
+Draw a UML diagram from a SHACL file. Same as https://shacl-play.sparna.fr/play/draw.
+
+```
+   draw      Draw a UML diagram from a SHACL file
+      Usage: draw [options]
+        Options:
+        * -i, --input
+            Path to a input Shapes file, or directory containing multiple 
+            files. 
+        * -o, --output
+            Path to an output file, with extension *.png or *.svg or *.pdf or 
+            *.iuml. Can be repeated to generate multiple outputs.
+          -s, --sub
+            Set this option to include subClassOf links in the diagram, from 
+            rdfs:subClassOf assertions. Defaults to false
+            Default: false
+```
+
 ### `generate`
 
 Generates the SHACL profile of an input knowledge graph, provided either as an input file or as a remote SPARQL endpoint.
