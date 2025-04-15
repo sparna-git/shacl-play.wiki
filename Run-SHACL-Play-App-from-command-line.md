@@ -68,8 +68,12 @@ The input SHACL file can be the one obtained from the `generate` command.
             back. The format of the file is determined based on the file 
             extension : '*.ttl, *.rdf, *.n3, *.nq, *.nt, *.trig, *.jsonld'
         * -s, --shapes
-            Path to the shapes file against which the input data should be 
-            analyzed 
+            Path to the shapes file(s) against which the input data should be 
+            analyzed, or URL of the shapes file
+          -sub, --subClassOf
+            Use rdf:type/rdfs:subClassOf* (which is the correct SHACL 
+            semantic) when counting instances instead of just rdf:type
+            Default: false
 
 ```
 
@@ -92,7 +96,7 @@ Generates a documentation page from a SHACL input file, in HTML or PDF, in a giv
       Usage: doc [options]
         Options:
           -d, --diagram
-            Include diagram in the generated documentation.
+            Include main diagram at the top of the generated documentation.
             Default: false
           -h, --hide
             hide datatype properties.
@@ -104,14 +108,15 @@ Generates a documentation page from a SHACL input file, in HTML or PDF, in a giv
             files. 
         * -l, --language
             Language code to generate documentation in, e.g. 'en', 'fr', etc.
+          -nsd, --noSectionDiagrams
+            Set this parameter to remove entity diagrams for each section in 
+            the generated documentation.
+            Default: false
         * -o, --output
-            Path to an output file, with extension *.html or *.pdf
+            Path to an output file, with extension *.html or *.pdf or *.xml
           -w, --owl
             Path to a input OWL ontology file, or directory containing 
             multiple files.
-          -p, --pdf
-            print a pdf file.
-            Default: false
 ```
 
 ### `draw`
@@ -132,6 +137,7 @@ Draw a UML diagram from a SHACL file. Same as https://shacl-play.sparna.fr/play/
             Set this option to include subClassOf links in the diagram, from 
             rdfs:subClassOf assertions. Defaults to false
             Default: false
+
 ```
 
 
@@ -211,7 +217,13 @@ Generates the SHACL profile of an input knowledge graph, provided either as an i
             input needs to be specified.
           -nl, --no-labels
             Set this option to avoid generating sh:name and rdfs:label on the 
-            shapes. Defaults to false
+            shapes. 
+            Default: false
+          -nc, --no-shclass
+            Set this option to skip the computation of sh:class constraints
+            Default: false
+          -nd, --no-shdatatype
+            Set this option to skip the computation of sh:datatype constraints
             Default: false
         * -o, --output
             Path where the SHACL file will be written. The format of the file 
@@ -222,6 +234,7 @@ Generates the SHACL profile of an input knowledge graph, provided either as an i
             <key1>:<ns1> <key2>:<ns2> e.g. 
             skos:http://www.w3.org/2004/02/skos/core# 
             dct:http://purl.org/dc/terms/ 
+
 ```
 
 Example usage:
@@ -260,6 +273,26 @@ Infer data based on the provided SHACL file containing rules, and writes the out
             to use, this can be repeated to merge multiple SHACL files.
 ```
 
+### `jsonschema`
+
+Generates a JSON schema from a SHACL specification
+
+```
+    jsonschema      Generates a JSON schema from a SHACL specification
+      Usage: jsonschema [options]
+        Options:
+        * -i, --input
+            Path to a input Shapes file, or directory containing multiple 
+            files. 
+        * -o, --output
+            Path to the output JSON schema file, with extension *.json
+        * -u, --uris
+            Node Shape URI that should be included at the root level of the 
+            generated JSON schema. This parameter can be repeated.
+
+```
+
+
 
 ### `owl2shacl`
 
@@ -278,6 +311,29 @@ Usage: owl2shacl [options]
       Default: SIMPLE
       Possible Values: [CLOSED_FLATTEN, CLOSED_IGNOREDPROPERTIES, SIMPLE]
 ```
+
+
+### `report`
+
+Serialize an RDF validation report into one or more output files. The format of the output files is determinedbased on the  file extension.
+
+```
+    report      Serialize an RDF validation report into one or more output 
+            files. The format of the output files is determinedbased on the 
+            file extension.
+      Usage: report [options]
+        Options:
+        * -i, --input
+            Path to local RDF file or directory containing validation report. 
+            This can be repeated to read multiple input files.
+        * -o, --output
+            Path to the output files (possibly multiple)
+          -s, --shapes
+            Path to local RDF file or directory containing shapes. This can be 
+            repeated to read multiple files.
+```
+
+
 
 ### `shacl2sparql`
 
@@ -337,34 +393,69 @@ Validates some input RDF data against the provided SHACL file, and writes the ou
 Synopsys :
 
 ```
-Usage: validate [options]
-  Options:
-    -c, --copyInput
-      Path to the file where the input should be copied to be examined
-    -cd, --createDetails
-      Asks the SHACL validator to create details for OrComponent and 
-      AndComponents. Defaults to false.
-      Default: false
-    -x, --extra
-      Extra data to use for validation - but not part of validated data 
-      itself. Typically ontology file with subClassOf predicates
-  * -i, --input
-      Path to a local RDF file. This can be repeated to read multiple input 
-      files (e.g. data files + ontology file + vocabulary file)
-  * -o, --output
-      Path to an output file. This can be repeated to serialize the report in 
-      multiple output files. The format of the file is determined based on the 
-      file extension : '*.html' for the HTML report, '*-raw.html' for a raw 
-      listing of validation results, '*-summary.html'  for a raw rendering of 
-      a summary of validation results, '*.ttl' or '*.rdf' for an RDF 
-      serialisation of the report, in Turtle or RDF/XML, '*.csv' for a CSV 
-      serilisation of the validation results 
-
-  * -s, --shapes
-      Path to an RDF file containing the shapes definitions to use
-    -ns
-      Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
-      skos,http://www.w3.org/2004/02/skos/core# dct,http://purl.org/dc/terms/
+    validate      Validates some input RDF data against the provided SHACL 
+            file, and writes the output in one or more output file. The format 
+            of the output file(s) is determined based on the file extension.
+      Usage: validate [options]
+        Options:
+          -art, --avoidResolvingTargets
+            Asks the SHACL validator to not compute explicitely the targets of 
+            each shapes. When set, no validation message will be generated for 
+            resources not targeted, or for shapes not targeting anything. 
+            Defaults to false.
+            Default: false
+          -c, --copyInput
+            Path to the file where the input should be copied to be examined
+          -cd, --createDetails
+            Asks the SHACL validator to create details for OrComponent and 
+            AndComponents. Defaults to false.
+            Default: false
+          -x, --extra
+            Extra data to use for validation - but not part of validated data 
+            itself. Typically ontology file with subClassOf predicates. This 
+            can be repeated.
+        * -i, --input
+            Path to a local RDF file, or directory containing multiple RDF 
+            files. This can be repeated to read multiple input files (e.g. 
+            data files + ontology file + vocabulary file)
+          -ns, --namespaces
+            Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
+            skos,http://www.w3.org/2004/02/skos/core# 
+            dct,http://purl.org/dc/terms/ 
+        * -o, --output
+            Path to an output file. This can be repeated to serialize the 
+            report in multiple output files. The format of the file is 
+            determined based on the file extension : '*.html' for the HTML 
+            report, '*-raw.html' for a raw listing of validation results, 
+            '*-summary.html'  for a raw rendering of a summary of validation 
+            results, '*.ttl' or '*.rdf' for an RDF serialisation of the 
+            report, in Turtle or RDF/XML, '*.csv' for a CSV serilisation of 
+            the validation results 
+        * -s, --shapes
+            Path to an RDF file or directory containing the shapes definitions 
+            to use, this can be repeated to merge multiple SHACL files.
 
 ```
 
+Example usage:
+
+```
+java -Xmx9g -Xms6g -jar shacl-play-app-0.10.0-onejar.jar validate \
+--input quads \
+--input shacl-casemates-bo.ttl \
+--shapes shacl-casemates-bo.ttl \
+--output casemates-bo-shacl-report.ttl \
+--output casemates-bo-shacl-report.html \
+--output casemates-bo-shacl-report-summary.html \
+--copyInput casemates-bo.ttl \
+--namespaces \
+ ccby40,http://creativecommons.org/licenses/by/4.0/ \
+ dcterms,http://purl.org/dc/terms/ \
+ foaf,http://xmlns.com/foaf/0.1/ \
+ owl,http://www.w3.org/2002/07/owl# \
+ prov,http://www.w3.org/ns/prov# \
+ skos,http://www.w3.org/2004/02/skos/core# \
+ skosxl,http://www.w3.org/2008/05/skos-xl# \
+ xsd,http://www.w3.org/2001/XMLSchema# \
+>> validate.log
+```
