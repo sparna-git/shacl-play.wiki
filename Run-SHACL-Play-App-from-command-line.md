@@ -1,6 +1,8 @@
 ## Download and Install
 
-* Prerequisite : you need Java 11 installed
+* Prerequisite :
+  - you need Java 11 installed
+  - for diagram generation, you need to have [Graphviz](https://graphviz.org/) installed
 * Download the file **shacl-play-app-X.Y.Z-onejar.jar** from the [release section](https://github.com/sparna-git/shacl-play/releases)
 * Open a command line and run `java -jar shacl-play-app-X.Y.Z-onejar.jar`, you should get the full synopsis of all possible commands with their options.
 
