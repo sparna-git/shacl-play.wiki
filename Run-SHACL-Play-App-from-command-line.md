@@ -378,7 +378,10 @@ Usage: shacl2sparql [options]
 Example usage:
 
 ```
-java -jar shacl-play-app-0.7.0-onejar.jar shacl2sparql \--input myShacl.ttl --output sparqlQueries --targetOverride myShaclForTargetOverride
+java -jar shacl-play-app-0.7.0-onejar.jar shacl2sparql \
+  --input myShacl.ttl \
+  --output sparqlQueries \
+  --targetOverride myShaclForTargetOverride
 ```
 
 For an example of a "targets override" parameter, see https://github.com/sparna-git/shacl-play/blob/master/shacl-sparql-query-gen/target-override-example/eli-ep_parliamentary-questions_2019.ttl
@@ -388,24 +391,28 @@ For an example of a "targets override" parameter, see https://github.com/sparna-
 Executes a set of SPARQL CONSTRUCT queries in batch against a SPARQL endpoint and outputs output in a single file
 
 ```  
-      Usage: sparqlbatch [options]
-        Options:
-        * -e, --endpoint
-            SPARQL endpoint URL to which the queries will be sent
-        * -o, --output
-            Path to the output directory where the result file will be written
-          -p, --prefixesFile
-            Path to the input RDF (SHACL) file to read prefixes from. If not 
-            provided, no prefix declarations will be set in the output file
-        * -q, --queries
-            Path to the input directory containing SPARQL CONSTRUCT files
-
+Executes a set of SPARQL CONSTRUCT queries in batch against a SPARQL endpoint and outputs output in a single file
+Usage: sparqlbatch [options]
+  Options:
+  * -e, --endpoint
+      SPARQL endpoint URL to which the queries will be sent
+  * -o, --output
+      Path to the output directory where the result file will be written
+    -p, --prefixesFile
+      Path to the input RDF (SHACL) file to read prefixes from. If not 
+      provided, no prefix declarations will be set in the output file
+  * -q, --queries
+      Path to the input directory containing SPARQL CONSTRUCT files
 ```
 
 Example usage:
 
 ```
-java -jar shacl-play-app-0.7.0-onejar.jar sparqlbatch --queries sparqlQueries --output path/to/outputFile.ttl --endpoint http://localhost:7200/repositories/myRepo --prefix myShacl.ttl
+java -jar shacl-play-app-0.7.0-onejar.jar sparqlbatch \
+  --queries sparqlQueries \
+  --output path/to/outputFile.ttl \
+  --endpoint http://localhost:7200/repositories/myRepo \
+  --prefix myShacl.ttl
 ```
 
 
@@ -416,48 +423,45 @@ Validates some input RDF data against the provided SHACL file, and writes the ou
 Synopsys :
 
 ```
-    validate      Validates some input RDF data against the provided SHACL 
-            file, and writes the output in one or more output file. The format 
-            of the output file(s) is determined based on the file extension.
-      Usage: validate [options]
-        Options:
-          -art, --avoidResolvingTargets
-            Asks the SHACL validator to not compute explicitely the targets of 
-            each shapes. When set, no validation message will be generated for 
-            resources not targeted, or for shapes not targeting anything. 
-            Defaults to false.
-            Default: false
-          -c, --copyInput
-            Path to the file where the input should be copied to be examined
-          -cd, --createDetails
-            Asks the SHACL validator to create details for OrComponent and 
-            AndComponents. Defaults to false.
-            Default: false
-          -x, --extra
-            Extra data to use for validation - but not part of validated data 
-            itself. Typically ontology file with subClassOf predicates. This 
-            can be repeated.
-        * -i, --input
-            Path to a local RDF file, or directory containing multiple RDF 
-            files. This can be repeated to read multiple input files (e.g. 
-            data files + ontology file + vocabulary file)
-          -ns, --namespaces
-            Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
-            skos,http://www.w3.org/2004/02/skos/core# 
-            dct,http://purl.org/dc/terms/ 
-        * -o, --output
-            Path to an output file. This can be repeated to serialize the 
-            report in multiple output files. The format of the file is 
-            determined based on the file extension : '*.html' for the HTML 
-            report, '*-raw.html' for a raw listing of validation results, 
-            '*-summary.html'  for a raw rendering of a summary of validation 
-            results, '*.ttl' or '*.rdf' for an RDF serialisation of the 
-            report, in Turtle or RDF/XML, '*.csv' for a CSV serilisation of 
-            the validation results 
-        * -s, --shapes
-            Path to an RDF file or directory containing the shapes definitions 
-            to use, this can be repeated to merge multiple SHACL files.
+Validates some input RDF data against the provided SHACL file, and writes the output in one or more output file. The format of the output file(s) is determined based on the file extension.
+Usage: validate [options]
+  Options:
+    -art, --avoidResolvingTargets
+      Asks the SHACL validator to not compute explicitely the targets of each 
+      shapes. When set, no validation message will be generated for resources 
+      not targeted, or for shapes not targeting anything. Defaults to false.
+      Default: false
+    -c, --copyInput
+      Path to the file where the input should be copied to be examined
+    -cd, --createDetails
+      Asks the SHACL validator to create details for OrComponent and 
+      AndComponents. Defaults to false.
+      Default: false
+    -x, --extra
+      Extra data to use for validation - but not part of validated data 
+      itself. Typically ontology file with subClassOf predicates. This can be 
+      repeated. 
+  * -i, --input
+      Path to a local RDF file, or directory containing multiple RDF files. 
+      This can be repeated to read multiple input files (e.g. data files + 
+      ontology file + vocabulary file). Excel files are also supported using 
+      xsls2rdf. 
+    -ns, --namespaces
+      Namespace prefixes, in the form <key1>,<ns1> <key2>,<ns2> e.g. 
+      skos,http://www.w3.org/2004/02/skos/core# dct,http://purl.org/dc/terms/
+  * -o, --output
+      Path to an output file. This can be repeated to serialize the report in 
+      multiple output files. The format of the file is determined based on the 
+      file extension : '*.html' for the HTML report, '*-raw.html' for a raw 
+      listing of validation results, '*-summary.html'  for a raw rendering of 
+      a summary of validation results, '*.ttl' or '*.rdf' for an RDF 
+      serialisation of the report, in Turtle or RDF/XML, '*.csv' for a CSV 
+      serilisation of the validation results 
 
+  * -s, --shapes
+      Path to an RDF file or directory containing the shapes definitions to 
+      use, this can be repeated to merge multiple SHACL files. Excel files are 
+      also supported using xsls2rdf.
 ```
 
 Example usage:
